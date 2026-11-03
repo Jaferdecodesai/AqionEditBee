@@ -19,11 +19,13 @@ type Mode = (typeof MODES)[number]["id"]
 
 const MODELS: Record<string, { id: string; name: string; note: string; vram: string; licence: string }[]> = {
   "text-to-video": [
+    { id: "freevideo-h3", name: "FreeVideo · VDN-H3", note: "video + native audio · up to 60 s · FreeVideo engine", vram: "8 GB + 16 GB RAM", licence: "Apache-2.0 code · H3 Community weights" },
     { id: "wan22-5b", name: "Wan 2.2 TI2V 5B", note: "720p · 24 fps · best quality/VRAM", vram: "8 GB+", licence: "Apache-2.0" },
     { id: "wan21-1.3b", name: "Wan 2.1 T2V 1.3B", note: "480p · fits small laptops", vram: "6 GB", licence: "Apache-2.0" },
     { id: "ltxv", name: "LTX-Video 2B distilled", note: "fastest drafts", vram: "8 GB", licence: "LTXV Open Weights" },
   ],
   "image-to-video": [
+    { id: "freevideo-h3", name: "FreeVideo · VDN-H3", note: "first frame → video + audio · up to 60 s · FreeVideo engine", vram: "8 GB + 16 GB RAM", licence: "Apache-2.0 code · H3 Community weights" },
     { id: "wan22-5b", name: "Wan 2.2 TI2V 5B", note: "animate a still", vram: "8 GB+", licence: "Apache-2.0" },
     { id: "ltxv", name: "LTX-Video i2v", note: "fast motion tests", vram: "8 GB", licence: "LTXV Open Weights" },
   ],
@@ -51,7 +53,7 @@ const IDEAS: Record<string, string[]> = {
   ],
 }
 
-type Item = { id: string; mode: string; prompt: string; status: string; files?: string[]; fav?: boolean; created: number; aspect: string; model: string }
+type Item = { id: string; engine?: string; mode: string; prompt: string; status: string; files?: string[]; fav?: boolean; created: number; aspect: string; model: string }
 const load = (): Item[] => { try { return JSON.parse(localStorage.getItem("eb-history") || "[]") } catch { return [] } }
 const save = (x: Item[]) => localStorage.setItem("eb-history", JSON.stringify(x.slice(0, 200)))
 
@@ -65,6 +67,7 @@ export function GenerateStudio({ mode }: { mode: Mode }) {
   const ta = useRef<HTMLTextAreaElement>(null)
   const isGallery = mode === "assets" || mode === "favorites"
   const models = MODELS[mode] || []
+  const engine = model === "freevideo-h3" ? "freevideo" : "comfyui"
   useEffect(() => { setItems(load()); setModel(models[0]?.id || "") }, [mode]) // eslint-disable-line
 
   const shown = useMemo(() => items.filter(i => mode === "assets" ? true : mode === "favorites" ? i.fav : i.mode === mode), [items, mode])
@@ -80,19 +83,19 @@ export function GenerateStudio({ mode }: { mode: Mode }) {
         const r = await api<{ files: { id: string; name: string }[] }>("/uploads", { method: "POST", body: fd })
         imgName = `${r.files[0].id}__${r.files[0].name}`
       }
-      const r = await api<any>("/generate", { method: "POST", body: JSON.stringify({ mode, prompt, aspect, image: imgName }) })
-      const it: Item = { id: r.prompt_id || crypto.randomUUID(), mode, prompt, aspect, model, status: r.status, created: Date.now() }
+      const r = await api<any>("/generate", { method: "POST", body: JSON.stringify({ mode, prompt, aspect, image: imgName, engine }) })
+      const it: Item = { id: r.prompt_id || crypto.randomUUID(), engine, mode, prompt, aspect, model, status: r.status, created: Date.now() }
       update(x => [it, ...x])
-      if (r.status === "offline") toast("Local GPU is offline", { description: "Start ComfyUI on your laptop (see Settings → Local GPU). The job was prepared but not sent." })
-      else { toast.success("Queued on your GPU"); poll(it.id) }
+      if (r.status === "offline") toast("Local GPU is offline", { description: engine === "freevideo" ? "Start FreeVideo on your laptop (run  freevideo  or FreeVideo.exe). The job was prepared but not sent." : "Start ComfyUI on your laptop (see Settings → Local GPU). The job was prepared but not sent." })
+      else { toast.success(engine === "freevideo" ? "Queued on FreeVideo" : "Queued on your GPU"); poll(it.id, engine) }
     } catch (e: any) {
       toast.error("Backend not reachable", { description: String(e.message).slice(0, 140) })
     } finally { setBusy(false) }
   }
-  async function poll(id: string) {
+  async function poll(id: string, eng = "comfyui") {
     for (let i = 0; i < 600; i++) {
       await new Promise(r => setTimeout(r, 3000))
-      const r = await api<any>(`/generate/${id}`).catch(() => null)
+      const r = await api<any>(`/generate/${id}?engine=${eng}`).catch(() => null)
       if (r?.status === "done") { update(x => x.map(it => it.id === id ? { ...it, status: "done", files: r.files } : it)); return }
     }
   }
@@ -123,10 +126,10 @@ export function GenerateStudio({ mode }: { mode: Mode }) {
           )}
         </section>
         <aside className="flex flex-col gap-4">
-          <GpuCard />
+          <GpuCard engine={engine} />
           {!isGallery && (
             <div className="eb-glass rounded-2xl p-4">
-              <p className="mb-3 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">Open-source model</p>
+              <p className="mb-3 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">Local engine · free</p>
               <div className="flex flex-col gap-2">
                 {models.map(m => (
                   <button key={m.id} onClick={() => setModel(m.id)}
@@ -211,20 +214,24 @@ function EmptyState({ mode, isGallery, onPick }: { mode: Mode; isGallery: boolea
   )
 }
 
-function GpuCard() {
+function GpuCard({ engine = "comfyui" }: { engine?: string }) {
   const [s, setS] = useState<any>(null)
   const [h, setH] = useState<any>(null)
   useEffect(() => { api("/settings").then(setS).catch(() => {}); api("/health").then(setH).catch(() => {}) }, [])
   const tier = s?.vram_tiers?.[s?.settings?.vram_tier]
-  const dev = h?.comfyui?.stats?.devices?.[0]
+  const fv = engine === "freevideo"
+  const node = fv ? h?.freevideo : h?.comfyui
+  const online = fv ? h?.freevideo?.installed : h?.comfyui?.online
+  const dev = node?.stats?.devices?.[0]
   return (
     <div className="eb-glass rounded-2xl p-4">
       <div className="flex items-center justify-between">
-        <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">Local GPU</p>
-        <Badge variant={h?.comfyui?.online ? "default" : "secondary"}>{h?.comfyui?.online ? "Online" : "Offline"}</Badge>
+        <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">{fv ? "FreeVideo engine" : "Local GPU"}</p>
+        <Badge variant={online ? "default" : "secondary"}>{online ? "Online" : fv && node?.online ? "Node missing" : "Offline"}</Badge>
       </div>
-      <p className="mt-3 text-sm font-medium">{dev?.name || "ComfyUI not detected"}</p>
-      <p className="mt-0.5 font-mono text-xs text-muted-foreground">{h?.comfyui?.url || "http://127.0.0.1:8188"}</p>
+      <p className="mt-3 text-sm font-medium">{dev?.name || (fv ? "FreeVideo not detected" : "ComfyUI not detected")}</p>
+      <p className="mt-0.5 font-mono text-xs text-muted-foreground">{node?.url || "http://127.0.0.1:8188"}</p>
+      {fv && !online && <p className="mt-2 text-xs text-muted-foreground">Run <code className="text-foreground">freevideo</code> (Linux) or FreeVideo.exe (Windows). Needs NVIDIA 8 GB VRAM + 16 GB RAM.</p>}
       {tier && (
         <dl className="mt-4 grid grid-cols-2 gap-2 text-xs">
           {[["VRAM tier", s.settings.vram_tier.toUpperCase()], ["Precision", s.settings.precision], ["Resolution", `${tier.width}×${tier.height}`], ["Frames", tier.frames]].map(([k, v]) => (

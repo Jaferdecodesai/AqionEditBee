@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input"
 
 const FREE_TIERS = [
   { name: "Local GPU (ComfyUI + open weights)", key: null, cost: "Free forever", what: "Wan 2.2, LTX-Video, SDXL, FLUX schnell on your laptop. No key, no limits.", url: "https://docs.comfy.org/tutorials/video/wan/wan2_2" },
+  { name: "FreeVideo (VDN-H3 / MiniMax H3)", key: null, cost: "Free forever", what: "Apache-2.0 local engine: video + audio from 8 GB VRAM / 16 GB RAM. Runs as a ComfyUI node on your laptop.", url: "https://github.com/FlashML-org/FreeVideo" },
   { name: "Google AI Studio — Gemini API", key: "GEMINI_API_KEY", cost: "Free tier, no card", what: "Free text/vision calls for prompt writing & footage analysis (per-project RPM/RPD limits). Veo video is paid.", url: "https://ai.google.dev/gemini-api/docs/rate-limits" },
   { name: "Hugging Face — ZeroGPU Spaces", key: "HF_TOKEN", cost: "Free daily GPU quota", what: "Free accounts get a ZeroGPU quota on Spaces. Inference Providers credits for free users ended 7 Oct 2026.", url: "https://aifree.dev/learn/free-hugging-face-inference" },
   { name: "fal.ai", key: "FAL_KEY", cost: "Prepaid · promo credits vary", what: "No fixed sign-up credit published; promo credits only work in Sandbox/Playground, not the API.", url: "https://fal.ai/docs/documentation/model-apis/faq" },
@@ -46,6 +47,22 @@ export function SettingsPanel() {
           <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
             <span className={cn("size-2 rounded-full", health?.comfyui?.online ? "bg-emerald-400" : "bg-muted-foreground/50")} />
             {health?.comfyui?.online ? `Connected · ${health.comfyui.stats?.devices?.[0]?.name ?? "GPU"}` : "Not reachable — run ComfyUI with  python main.py --listen 127.0.0.1 --port 8188"}
+          </p>
+
+          <h3 className="mt-6 flex items-center gap-2 text-sm font-semibold"><Server className="size-4 text-primary" />Default video engine</h3>
+          <div className="mt-3 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Default video engine">
+            {[["comfyui", "ComfyUI · Wan 2.2"], ["freevideo", "FreeVideo · VDN-H3"]].map(([id, label]) => (
+              <button key={id} role="radio" aria-checked={(s.engine || "comfyui") === id} onClick={() => save({ engine: id }).then(load)}
+                className={cn("rounded-xl border p-3 text-left text-sm", (s.engine || "comfyui") === id ? "border-primary/50 bg-primary/[0.08]" : "border-white/[0.06] hover:border-white/15")}>{label}</button>
+            ))}
+          </div>
+          <div className="mt-3 flex gap-2">
+            <Input defaultValue={s.freevideo_url} id="fvurl" className="font-mono" aria-label="FreeVideo URL" />
+            <Button variant="secondary" onClick={() => save({ freevideo_url: (document.getElementById("fvurl") as HTMLInputElement).value }).then(load)}>Save & test</Button>
+          </div>
+          <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+            <span className={cn("size-2 rounded-full", health?.freevideo?.installed ? "bg-emerald-400" : "bg-muted-foreground/50")} />
+            {health?.freevideo?.installed ? "FreeVideo node ready" : health?.freevideo?.online ? "ComfyUI is up but the FreeVideo node is missing — clone FreeVideo into custom_nodes and restart" : "FreeVideo not reachable — run  freevideo  (Linux) or FreeVideo.exe (Windows)"}
           </p>
 
           <h3 className="mt-6 flex items-center gap-2 text-sm font-semibold"><Cpu className="size-4 text-primary" />VRAM tier</h3>

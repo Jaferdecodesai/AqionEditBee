@@ -3,4 +3,4 @@ export async function api<T = unknown>(path: string, init?: RequestInit): Promis
   if (!r.ok) throw new Error(`${r.status} ${await r.text()}`)
   return r.json() as Promise<T>
 }
-export type Health = { ok: boolean; drive_mode: "drive" | "mock"; comfyui: { url: string; online: boolean; stats: any } }
+export type Health = { ok: boolean; drive_mode: "drive" | "mock"; engine?: string; comfyui: { url: string; online: boolean; stats: any }; freevideo?: { url: string; online: boolean; installed: boolean; stats: any } }

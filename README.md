@@ -56,3 +56,14 @@ Without credentials uploads stay in `backend/storage/uploads` (mock mode).
 Tracks are Kevin MacLeod (incompetech.com), CC BY 4.0 — paste the `attribution` line from `backend/music/manifest.json` in the post caption.
 
 See `docs/RESEARCH.md` (licences, caption sources, free tiers) and `docs/GPU-WORKFLOW.md`.
+
+## Free local video with FreeVideo (VDN-H3)
+
+EditBee can send Generate Video jobs to [FreeVideo](https://github.com/FlashML-org/FreeVideo) — a free, Apache-2.0
+local engine for MiniMax H3 (video + audio) that runs from **8 GB VRAM + 16 GB RAM** on an NVIDIA GPU.
+
+- Windows: run `FreeVideo.exe` from the latest release → Install & launch.
+- Linux: `git clone https://github.com/FlashML-org/FreeVideo.git && cd FreeVideo && ./setup.sh`, later just `freevideo`.
+- In EditBee: Settings → Default video engine → FreeVideo → Save & test, then pick **FreeVideo · VDN-H3** in Generate Video.
+
+Full steps, VRAM table and licence notes: [docs/GPU-WORKFLOW.md](docs/GPU-WORKFLOW.md#freevideo-engine-vdn-h3--minimax-h3--free-local-video--audio).

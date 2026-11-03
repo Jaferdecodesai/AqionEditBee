@@ -33,7 +33,16 @@ VRAM_TIERS = {
     "16gb": {"label": "16 GB+ (RTX 4090/5090 Laptop)",  "weight_dtype": "default",    "clip_device": "default", "offload": "none",   "width": 1280, "height": 704, "frames": 121, "steps": 30},
 }
 DEFAULT_SETTINGS = {"comfyui_url": os.getenv("COMFYUI_URL", "http://127.0.0.1:8188"), "vram_tier": "8gb",
-                    "precision": "fp8", "offload": "model", "quality": "balanced", "keys": {}}
+                    "precision": "fp8", "offload": "model", "quality": "balanced", "keys": {},
+                    "engine": os.getenv("EDITBEE_ENGINE", "comfyui"),
+                    "freevideo_url": os.getenv("FREEVIDEO_URL", "http://127.0.0.1:8188")}
+ENGINES = {
+    "comfyui": {"label": "ComfyUI · Wan 2.2 / SDXL", "cost": "Free (open weights, your GPU)", "min_vram": "6 GB"},
+    "freevideo": {"label": "FreeVideo · VDN-H3 (MiniMax H3)", "cost": "Free (Apache-2.0 engine, your GPU)", "min_vram": "8 GB VRAM + 16 GB RAM",
+                  "repo": "https://github.com/FlashML-org/FreeVideo"},
+}
+# FreeVideo has a 24 fps, ~1.6-60 s video+audio model; sizes per VRAM tier keep peak memory sane.
+FREEVIDEO_TIERS = {"6gb": (832, 480, 5), "8gb": (960, 544, 5), "12gb": (1344, 768, 8), "16gb": (1344, 768, 10)}
 MODE_WORKFLOWS = {"text-to-video": "wan22_t2v.json", "image-to-video": "wan22_i2v.json", "image": "sdxl_image.json"}
 
 def get_settings():
@@ -55,13 +64,32 @@ def health():
         r = requests.get(s["comfyui_url"].rstrip("/") + "/system_stats", timeout=2); comfy = r.json()
     except Exception:
         comfy = None
-    return {"ok": True, "drive_mode": drive.mode(), "comfyui": {"url": s["comfyui_url"], "online": comfy is not None, "stats": comfy}}
+    return {"ok": True, "drive_mode": drive.mode(), "engine": s.get("engine", "comfyui"),
+            "comfyui": {"url": s["comfyui_url"], "online": comfy is not None, "stats": comfy},
+            "freevideo": freevideo_health(s)}
+
+def freevideo_health(s):
+    """FreeVideo runs as a ComfyUI custom node; it is ready when its node is registered."""
+    url = s.get("freevideo_url", DEFAULT_SETTINGS["freevideo_url"]).rstrip("/")
+    out = {"url": url, "online": False, "installed": False, "stats": None}
+    try:
+        out["stats"] = requests.get(url + "/system_stats", timeout=2).json(); out["online"] = True
+        info = requests.get(url + "/object_info/FreeVideoGenerate", timeout=3).json()
+        out["installed"] = "FreeVideoGenerate" in info
+    except Exception:
+        pass
+    return out
+
+@app.get("/api/engines")
+def engines():
+    s = get_settings(); h = freevideo_health(s)
+    return {"active": s.get("engine", "comfyui"), "engines": ENGINES, "freevideo": h}
 
 @app.get("/api/settings")
 def read_settings(): return {"settings": masked(get_settings()), "vram_tiers": VRAM_TIERS}
 
 class SettingsIn(BaseModel):
-    comfyui_url: str | None = None; vram_tier: str | None = None; precision: str | None = None
+    comfyui_url: str | None = None; freevideo_url: str | None = None; engine: str | None = None; vram_tier: str | None = None; precision: str | None = None
     offload: str | None = None; quality: str | None = None; keys: dict | None = None
 
 @app.post("/api/settings")
@@ -146,6 +174,21 @@ def cap_defaults(): return pipeline.CAPTION_DEFAULTS
 class GenIn(BaseModel):
     mode: str = "text-to-video"; prompt: str; negative: str = "blurry, distorted, low quality, watermark, text"
     aspect: str = "16:9"; seed: int | None = None; image: str | None = None; overrides: dict | None = None
+    engine: str | None = None; seconds: float | None = None
+
+def build_freevideo(body: GenIn, s):
+    """Our own API-format prompt for FreeVideo's public ComfyUI nodes (no FreeVideo code copied)."""
+    w, h, sec = FREEVIDEO_TIERS.get(s["vram_tier"], FREEVIDEO_TIERS["8gb"])
+    if body.aspect == "9:16": w, h = h, w
+    elif body.aspect == "1:1": w = h
+    vals = {"text": body.prompt, "width": w, "height": h, "seconds": float(body.seconds or sec),
+            "seed": body.seed or random.randint(1, 2**31), "two_pass": s.get("quality") != "max"}
+    vals.update(body.overrides or {})
+    wf = {"1": {"class_type": "FreeVideoGenerate", "inputs": dict(vals)}}
+    if body.mode == "image-to-video" and body.image:
+        wf["2"] = {"class_type": "LoadImage", "inputs": {"image": body.image}}
+        wf["1"]["inputs"]["first"] = ["2", 0]
+    return wf, vals
 
 def build_workflow(body: GenIn, s):
     tier = dict(VRAM_TIERS.get(s["vram_tier"], VRAM_TIERS["8gb"]))
@@ -170,19 +213,26 @@ def build_workflow(body: GenIn, s):
 
 @app.post("/api/generate")
 def generate(body: GenIn):
-    s = get_settings(); wf, vals = build_workflow(body, s)
-    url = s["comfyui_url"].rstrip("/")
+    s = get_settings()
+    engine = body.engine or s.get("engine", "comfyui")
+    if engine not in ENGINES: raise HTTPException(400, f"unknown engine {engine}")
+    if engine == "freevideo" and body.mode == "image": engine = "comfyui"  # FreeVideo is video+audio only
+    if engine == "freevideo":
+        wf, vals = build_freevideo(body, s); url = s.get("freevideo_url", DEFAULT_SETTINGS["freevideo_url"]).rstrip("/")
+    else:
+        wf, vals = build_workflow(body, s); url = s["comfyui_url"].rstrip("/")
     try:
         r = requests.post(url + "/prompt", json={"prompt": wf, "client_id": "editbee"}, timeout=10)
         r.raise_for_status(); pid = r.json()["prompt_id"]
-        return {"status": "queued", "prompt_id": pid, "params": vals, "backend": "comfyui"}
+        return {"status": "queued", "prompt_id": pid, "params": vals, "backend": engine}
     except Exception as e:
-        return {"status": "offline", "error": f"ComfyUI not reachable at {url}: {str(e)[:160]}",
-                "params": vals, "workflow_preview": wf, "backend": "comfyui"}
+        return {"status": "offline", "error": f"{ENGINES[engine]['label']} not reachable at {url}: {str(e)[:160]}",
+                "params": vals, "workflow_preview": wf, "backend": engine}
 
 @app.get("/api/generate/{pid}")
-def gen_status(pid: str):
-    url = get_settings()["comfyui_url"].rstrip("/")
+def gen_status(pid: str, engine: str | None = None):
+    s = get_settings(); engine = engine or s.get("engine", "comfyui")
+    url = (s.get("freevideo_url") if engine == "freevideo" else s["comfyui_url"]).rstrip("/")
     h = requests.get(f"{url}/history/{pid}", timeout=5).json().get(pid)
     if not h: return {"status": "running"}
     files = []
