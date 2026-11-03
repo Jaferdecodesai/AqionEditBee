@@ -1,0 +1,16 @@
+{
+  "source": "incompetech.com (Kevin MacLeod)",
+  "license": "Creative Commons Attribution 4.0 (CC BY 4.0)",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "license_info": "https://incompetech.com/music/royalty-free/licenses/",
+  "commercial_use": true,
+  "attribution_required": true,
+  "notes": "Free for commercial use with credit. Clips are 30 s excerpts (from 0:10) with 0.5 s fade-in and 2 s fade-out, made by EditBee.",
+  "tracks": [
+    {"id":"inspired","title":"Inspired","mood":"uplifting, cinematic","file":"inspired-30s.mp3","source_url":"https://incompetech.com/music/royalty-free/mp3-royaltyfree/Inspired.mp3","attribution":"\"Inspired\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"},
+    {"id":"werq","title":"Werq","mood":"confident, electronic groove","file":"werq-30s.mp3","source_url":"https://incompetech.com/music/royalty-free/mp3-royaltyfree/Werq.mp3","attribution":"\"Werq\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"},
+    {"id":"funkorama","title":"Funkorama","mood":"funky, upbeat","file":"funkorama-30s.mp3","source_url":"https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funkorama.mp3","attribution":"\"Funkorama\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"},
+    {"id":"deliberate-thought","title":"Deliberate Thought","mood":"calm, ambient, corporate","file":"deliberate-thought-30s.mp3","source_url":"https://incompetech.com/music/royalty-free/mp3-royaltyfree/Deliberate%20Thought.mp3","attribution":"\"Deliberate Thought\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"},
+    {"id":"local-forecast","title":"Local Forecast - Elevator","mood":"light, jazzy, friendly","file":"local-forecast-elevator-30s.mp3","source_url":"https://incompetech.com/music/royalty-free/mp3-royaltyfree/Local%20Forecast%20-%20Elevator.mp3","attribution":"\"Local Forecast - Elevator\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"}
+  ]
+}
