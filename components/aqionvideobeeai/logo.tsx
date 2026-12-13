@@ -17,7 +17,7 @@ export function Wordmark() {
   return (
     <span className="flex items-center gap-2.5">
       <BeeMark />
-      <span className="text-[15px] font-semibold tracking-tight">EditBee<span className="text-primary"> AI</span></span>
+      <span className="text-[15px] font-semibold tracking-tight">Aqion VideoBee<span className="text-primary"> AI</span></span>
     </span>
   )
 }

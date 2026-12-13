@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation"
-import { GenerateStudio } from "@/components/editbee/generate-studio"
+import { GenerateStudio } from "@/components/aqionvideobeeai/generate-studio"
 import { MODE_IDS } from "@/lib/modes"
 export function generateStaticParams() { return MODE_IDS.map(mode => ({ mode })) }
 export default async function Page({ params }: { params: Promise<{ mode: string }> }) {

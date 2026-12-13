@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Something in EditBee does not work as the code describes
+about: Something in Aqion VideoBee AI does not work as the code describes
 title: ""
 labels: ""
 assignees: ""

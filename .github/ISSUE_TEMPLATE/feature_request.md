@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest a change to EditBee
+about: Suggest a change to Aqion VideoBee AI
 title: ""
 labels: ""
 assignees: ""
@@ -8,11 +8,11 @@ assignees: ""
 
 ## What you want to do
 
-The job EditBee should help with.
+The job Aqion VideoBee AI should help with.
 
 ## How it would work
 
-What the user would click or which API would change. Point at the file if you know it (`backend/main.py`, `components/editbee/…`).
+What the user would click or which API would change. Point at the file if you know it (`backend/main.py`, `components/aqionvideobeeai/…`).
 
 ## How to tell it works
 

@@ -1,14 +1,14 @@
-# EditBee AI
+# Aqion VideoBee AI
 
-Local-first video studio: generate clips on your own GPU, then auto-edit raw footage into a captioned, loudness-normalized cut.
+Open Source local-first video studio: generate clips on your own GPU, then auto-edit raw footage into a captioned, loudness-normalized cut.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ## Overview
 
-Cloud video tools ask for an API key and an upload of the raw footage. EditBee keeps generation on a machine you control and the edit on that machine's CPU.
+Cloud video tools ask for an API key and an upload of the raw footage. Aqion VideoBee AI keeps generation on a machine you control and the edit on that machine's CPU.
 
-AqionLabs (Dubai), founded by Mohammed Jafer, built EditBee as two local pieces:
+AqionLabs (Dubai), founded by Mohammed Jafer, built Aqion VideoBee AI as two local pieces:
 
 - **Generate** sends an API-format workflow to [ComfyUI](https://github.com/comfyanonymous/ComfyUI) (Wan 2.2 TI2V 5B for video, SDXL Lightning for stills) or to [FreeVideo](https://github.com/FlashML-org/FreeVideo) (VDN-H3 / MiniMax H3, video with audio).
 - **Edit** runs FFmpeg on the clips you drop in: normalize, concat, optional silence cut, optional captions, ducked CC BY music, and loudness to −14 LUFS.
@@ -48,7 +48,7 @@ Google Drive upload is optional. With no Drive credentials, files stay in `backe
 - **Prompt phrases** the editor understands: `no caption` / `without caption`, `no music` / `without music`, `keep pauses` / `no cut`, `fast` / `punchy` / `tight` / `snappy` (tighter cut margin), a duration such as `30 s`, and `reel` or `short` (trim target 30 s). The switches on the page override these.
 - **Settings** (`/settings`): ComfyUI URL, FreeVideo URL, default engine, VRAM tier (6 / 8 / 12 / 16 GB), precision (FP8 or FP16), offload, and quality (draft, balanced, max). Save & test calls the backend health check.
 - **Optional API key store** for `GEMINI_API_KEY`, `HF_TOKEN`, `FAL_KEY`, and `REPLICATE_API_TOKEN`. Values are written to `settings.json` under the storage directory (mode `600`) or read from the environment. The generate and edit routes do not call those services.
-- **Uploads** go to a Google Drive folder named EditBee when service-account or OAuth credentials are set (`drive.file` scope). Otherwise the badge stays on local storage.
+- **Uploads** go to a Google Drive folder named Aqion VideoBee AI when service-account or OAuth credentials are set (`drive.file` scope). Otherwise the badge stays on local storage.
 
 ## Tech stack
 
@@ -63,7 +63,7 @@ Google Drive upload is optional. With no Drive credentials, files stay in `backe
 
 ## Architecture
 
-The browser talks only to the Next.js app. `next.config.ts` rewrites `/api/*` to the FastAPI process (`EDITBEE_API_URL`, default `http://127.0.0.1:8000`). Edit job status lives in memory in that process. Rendered files stay on disk (or in Drive, for uploads). Restarting Uvicorn clears the in-memory job list; files already written under the storage directory remain.
+The browser talks only to the Next.js app. `next.config.ts` rewrites `/api/*` to the FastAPI process (`AQIONVIDEOBEEAI_API_URL`, default `http://127.0.0.1:8000`). Edit job status lives in memory in that process. Rendered files stay on disk (or in Drive, for uploads). Restarting Uvicorn clears the in-memory job list; files already written under the storage directory remain.
 
 ```mermaid
 flowchart LR
@@ -95,8 +95,8 @@ VRAM presets, launch flags, and the FreeVideo install are in [docs/GPU-WORKFLOW.
 ## Local install and setup
 
 ```bash
-git clone https://github.com/Jaferdecodesai/AqionEditBee.git
-cd AqionEditBee
+git clone https://github.com/Jaferdecodesai/AqionVideoBeeAI.git
+cd AqionVideoBeeAI
 
 # 1. Frontend env (optional; this default is already in next.config.ts)
 cp .env.example .env.local
@@ -126,18 +126,18 @@ Frontend (project root `.env.local`, from [`.env.example`](.env.example)):
 
 | Variable | Default | Role |
 | --- | --- | --- |
-| `EDITBEE_API_URL` | `http://127.0.0.1:8000` | FastAPI base URL the Next rewrite targets |
+| `AQIONVIDEOBEEAI_API_URL` | `http://127.0.0.1:8000` | FastAPI base URL the Next rewrite targets |
 
 Backend (`backend/.env`, from [`backend/.env.example`](backend/.env.example)):
 
 | Variable | Default | Role |
 | --- | --- | --- |
 | `COMFYUI_URL` | `http://127.0.0.1:8188` | ComfyUI base URL |
-| `EDITBEE_ENGINE` | `comfyui` | `comfyui` or `freevideo` |
+| `AQIONVIDEOBEEAI_ENGINE` | `comfyui` | `comfyui` or `freevideo` |
 | `FREEVIDEO_URL` | `http://127.0.0.1:8188` | ComfyUI URL where the FreeVideo node is loaded |
-| `EDITBEE_STORAGE` | `./storage` | Uploads, jobs, generations, `settings.json` |
+| `AQIONVIDEOBEEAI_STORAGE` | `./storage` | Uploads, jobs, generations, `settings.json` |
 | `WHISPER_MODEL` | `small` | Passed to `transcribe-srt` as `--model` |
-| `GOOGLE_DRIVE_FOLDER_NAME` | `EditBee` | Drive folder name when no folder id is set |
+| `GOOGLE_DRIVE_FOLDER_NAME` | `Aqion VideoBee AI` | Drive folder name when no folder id is set |
 | `GOOGLE_DRIVE_FOLDER_ID` | empty | Use this folder instead of searching by name |
 | `GOOGLE_APPLICATION_CREDENTIALS` | empty | Path to a service-account JSON key |
 | `GOOGLE_OAUTH_CLIENT_SECRETS` | empty | Path to an OAuth desktop-client JSON |
@@ -175,8 +175,8 @@ Settings → Default video engine → FreeVideo → Save & test, then pick **Fre
 
 1. In Google Cloud Console, create a project and enable the Google Drive API.
 2. **OAuth** (uploads into your Drive): create an OAuth client of type Desktop app, download the JSON, set `GOOGLE_OAUTH_CLIENT_SECRETS` to that path, and run `python drive.py` once from `backend/` while the venv is active. The token is written to `GOOGLE_OAUTH_TOKEN` (default `./storage/drive-token.json`).
-3. **Service account**: download the key JSON, set `GOOGLE_APPLICATION_CREDENTIALS`, share your EditBee folder with the service-account email, and set `GOOGLE_DRIVE_FOLDER_ID`. A service account has no Drive storage of its own.
-4. Restart the backend. The Edit page badge switches to "Saving to Google Drive / EditBee".
+3. **Service account**: download the key JSON, set `GOOGLE_APPLICATION_CREDENTIALS`, share your Aqion VideoBee AI folder with the service-account email, and set `GOOGLE_DRIVE_FOLDER_ID`. A service account has no Drive storage of its own.
+4. Restart the backend. The Edit page badge switches to "Saving to Google Drive / Aqion VideoBee AI".
 
 The scope used is `drive.file`.
 
@@ -231,7 +231,7 @@ HTTP routes on the backend: `GET /api/health`, `GET /api/engines`, `GET` and `PO
 
 ```
 app/                         Next.js routes (generate, edit, settings)
-components/editbee/          Generate, edit, settings, top bar
+components/aqionvideobeeai/          Generate, edit, settings, top bar
 components/ui/               shadcn/ui primitives
 lib/api.ts                   Browser fetch helper for /api
 lib/modes.ts                 Generate mode ids
@@ -261,7 +261,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Participation is covered by the [Code of
 
 ## License
 
-EditBee is released under the [MIT License](LICENSE). It is maintained by [AqionLabs](https://aqionlabs.ai).
+Aqion VideoBee AI is released under the [MIT License](LICENSE). It is maintained by [AqionLabs](https://aqionlabs.ai).
 
 Bundled third-party assets keep their own licenses. The music in `backend/music/` is Kevin MacLeod (incompetech.com), CC BY 4.0. When a cut uses a track, paste the `attribution` line from `backend/music/manifest.json` into the post caption. The caption font in `backend/fonts/` is a third-party file and stays under its own license.
 

@@ -2,14 +2,14 @@ import type { Metadata } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 import "./globals.css"
 import { cn } from "@/lib/utils"
-import { TopBar } from "@/components/editbee/top-bar"
+import { TopBar } from "@/components/aqionvideobeeai/top-bar"
 import { Toaster } from "@/components/ui/sonner"
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" })
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" })
 
 export const metadata: Metadata = {
-  title: "EditBee AI — AI video studio",
+  title: "Aqion VideoBee AI — AI video studio",
   description: "Generate video on your own GPU and auto-edit raw footage into ready-to-post reels. By AqionLabs.",
 }
 

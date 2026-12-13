@@ -4,9 +4,9 @@
 queues experiments, deploys via GitHub Actions + Docker, and wraps PyTorch FSDP / DeepSpeed ZeRO-3
 (`higgsfield/llama/llama.py`: `zero_stage`, `precision="bf16" | "fp16" | "bf16_mixed"`, `cpu_offload`,
 activation checkpointing). Most of it (multi-node, ZeRO sharding, CI deploy) does **not** apply to inference
-on one laptop GPU. What does transfer, and how EditBee uses it:
+on one laptop GPU. What does transfer, and how Aqion VideoBee AI uses it:
 
-| higgsfield idea | Laptop-inference translation in EditBee |
+| higgsfield idea | Laptop-inference translation in Aqion VideoBee AI |
 |---|---|
 | `precision` switch (bf16 / fp16 / mixed policies) | Settings → Precision: FP8 weights (`weight_dtype=fp8_e4m3fn`) for ≤12 GB, FP16/BF16 for 16 GB+ |
 | `cpu_offload=True` in FSDP | Settings → Offload: none / model (ComfyUI `--normalvram` / text encoder on CPU) / sequential (`--lowvram`) |
@@ -44,7 +44,7 @@ commercial client work. Everything is free; no API key is used.
 **Requirements:** NVIDIA GPU with **8 GB VRAM minimum** (12–16 GB recommended for 1344×768 / 8–10 s),
 **16 GB system RAM minimum** (32 GB recommended), NVIDIA driver 580+ on Linux, plenty of free disk for the model packs.
 
-| EditBee VRAM tier | FreeVideo size (16:9) | Default length |
+| Aqion VideoBee AI VRAM tier | FreeVideo size (16:9) | Default length |
 | --- | --- | --- |
 | 6 GB (unsupported, best effort) | 832×480 | 5 s |
 | 8 GB | 960×544 | 5 s |
@@ -71,10 +71,10 @@ cd ComfyUI/custom_nodes && git clone https://github.com/FlashML-org/FreeVideo.gi
 # restart ComfyUI, then finish model setup in FreeVideo → Settings
 ```
 
-### Connect EditBee
+### Connect Aqion VideoBee AI
 Settings → **Default video engine → FreeVideo**, URL `http://127.0.0.1:8188` (or whatever port FreeVideo printed),
 **Save & test**. The dot turns green when ComfyUI answers *and* the `FreeVideoGenerate` node is registered
 (`GET /object_info/FreeVideoGenerate`). In Generate Video pick **FreeVideo · VDN-H3**. Image-to-video passes your start
-frame as FreeVideo's first frame. Env overrides: `EDITBEE_ENGINE=freevideo`, `FREEVIDEO_URL=http://127.0.0.1:8188`.
+frame as FreeVideo's first frame. Env overrides: `AQIONVIDEOBEEAI_ENGINE=freevideo`, `FREEVIDEO_URL=http://127.0.0.1:8188`.
 
-EditBee submits its own API-format prompt to FreeVideo's public ComfyUI nodes; no FreeVideo code is vendored.
+Aqion VideoBee AI submits its own API-format prompt to FreeVideo's public ComfyUI nodes; no FreeVideo code is vendored.

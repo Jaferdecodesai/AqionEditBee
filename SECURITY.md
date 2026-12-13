@@ -25,7 +25,7 @@ This repository has a single published line of development. Fixes land on `maste
 
 ## What to keep off the issue tracker
 
-The backend can store optional API keys in `EDITBEE_STORAGE/settings.json` and
+The backend can store optional API keys in `AQIONVIDEOBEEAI_STORAGE/settings.json` and
 Google OAuth tokens on disk. Those files are gitignored. If you find a real
 credential, private key, or token in a commit or in a tracked file, report it
 privately to the address above and treat the value as compromised.
