@@ -10,26 +10,45 @@
 
 # testing
 /coverage
+/test-results/
+/playwright-report/
+/blob-report/
 
 # next.js
 /.next/
 /out/
 
-# production
+# production / build
 /build
+/dist
 
 # misc
 .DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
 *.pem
 
-# debug
+# editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# logs
+logs/
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files — keep the examples tracked
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -38,7 +57,15 @@ pnpm-debug.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 /backend/.venv
 /backend/storage
 /backend/.env
-__pycache__
