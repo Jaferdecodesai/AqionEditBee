@@ -2,7 +2,7 @@
 
 Local-first video studio: generate clips on your own GPU, then auto-edit raw footage into a captioned, loudness-normalized cut.
 
-[![License](https://img.shields.io/badge/license-to%20be%20added-lightgrey)](#license)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ## Overview
 
@@ -261,10 +261,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Participation is covered by the [Code of
 
 ## License
 
-License: to be added.
+EditBee is released under the [MIT License](LICENSE). It is maintained by [AqionLabs](https://aqionlabs.ai).
+
+Bundled third-party assets keep their own licenses. The music in `backend/music/` is Kevin MacLeod (incompetech.com), CC BY 4.0. When a cut uses a track, paste the `attribution` line from `backend/music/manifest.json` into the post caption. The caption font in `backend/fonts/` is a third-party file and stays under its own license.
 
 ## Credits
 
 Built by Mohammed Jafer at AqionLabs (https://aqionlabs.ai).
-
-Background tracks are Kevin MacLeod (incompetech.com), licensed CC BY 4.0. When a cut uses one, paste the `attribution` string from `backend/music/manifest.json` into the post caption.
