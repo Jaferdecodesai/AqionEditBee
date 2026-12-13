@@ -1,6 +1,29 @@
 {
-  "name": "editbee-app",
+  "name": "aqionvideobeeai",
   "version": "0.0.1",
+  "license": "MIT",
+  "description": "Local-first AI video studio: generate on your GPU with ComfyUI or FreeVideo, and auto-edit raw clips with FFmpeg.",
+  "author": "Mohammed Jafer <jaferm@aqionlabs.com> (https://aqionlabs.ai)",
+  "homepage": "https://github.com/Jaferdecodesai/AqionVideoBeeAI",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jaferdecodesai/AqionVideoBeeAI.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Jaferdecodesai/AqionVideoBeeAI/issues"
+  },
+  "keywords": [
+    "video-generation",
+    "video-editing",
+    "comfyui",
+    "ffmpeg",
+    "nextjs",
+    "fastapi",
+    "local-ai",
+    "self-hosted",
+    "wan",
+    "sdxl"
+  ],
   "type": "module",
   "private": true,
   "scripts": {

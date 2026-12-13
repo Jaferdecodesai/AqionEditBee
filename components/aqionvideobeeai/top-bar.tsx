@@ -20,7 +20,7 @@ export function TopBar() {
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-background/70 backdrop-blur-xl">
       <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center gap-6 px-4 sm:px-6">
-        <Link href="/" aria-label="EditBee AI home"><Wordmark /></Link>
+        <Link href="/" aria-label="Aqion VideoBee AI home"><Wordmark /></Link>
         <nav className="flex items-center gap-1 rounded-full border border-white/[0.07] bg-white/[0.03] p-1" aria-label="Primary">
           {NAV.map(({ href, match, label, icon: Icon }) => {
             const active = path.startsWith(match)

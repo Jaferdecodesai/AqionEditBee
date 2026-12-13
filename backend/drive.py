@@ -1,4 +1,4 @@
-"""Google Drive upload into the "EditBee" folder. Falls back to local mock storage when no credentials."""
+"""Google Drive upload into the "Aqion VideoBee AI" folder. Falls back to local mock storage when no credentials."""
 import os, json
 from pathlib import Path
 
@@ -26,7 +26,7 @@ _folder_cache = {}
 def _folder(svc):
     fid = os.getenv("GOOGLE_DRIVE_FOLDER_ID")
     if fid: return fid
-    name = os.getenv("GOOGLE_DRIVE_FOLDER_NAME", "EditBee")
+    name = os.getenv("GOOGLE_DRIVE_FOLDER_NAME", "Aqion VideoBee AI")
     if name in _folder_cache: return _folder_cache[name]
     q = f"name='{name}' and mimeType='application/vnd.google-apps.folder' and trashed=false"
     r = svc.files().list(q=q, fields="files(id)", spaces="drive").execute().get("files", [])

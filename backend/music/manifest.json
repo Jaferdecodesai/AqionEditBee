@@ -5,7 +5,7 @@
   "license_info": "https://incompetech.com/music/royalty-free/licenses/",
   "commercial_use": true,
   "attribution_required": true,
-  "notes": "Free for commercial use with credit. Clips are 30 s excerpts (from 0:10) with 0.5 s fade-in and 2 s fade-out, made by EditBee.",
+  "notes": "Free for commercial use with credit. Clips are 30 s excerpts (from 0:10) with 0.5 s fade-in and 2 s fade-out, made by Aqion VideoBee AI.",
   "tracks": [
     {"id":"inspired","title":"Inspired","mood":"uplifting, cinematic","file":"inspired-30s.mp3","source_url":"https://incompetech.com/music/royalty-free/mp3-royaltyfree/Inspired.mp3","attribution":"\"Inspired\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"},
     {"id":"werq","title":"Werq","mood":"confident, electronic groove","file":"werq-30s.mp3","source_url":"https://incompetech.com/music/royalty-free/mp3-royaltyfree/Werq.mp3","attribution":"\"Werq\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/"},

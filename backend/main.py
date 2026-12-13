@@ -1,4 +1,4 @@
-"""EditBee AI local backend (FastAPI). Run: uvicorn main:app --port 8000"""
+"""Aqion VideoBee AI local backend (FastAPI). Run: uvicorn main:app --port 8000"""
 import json, os, random, threading, time, uuid, mimetypes, traceback
 from pathlib import Path
 import requests
@@ -17,12 +17,12 @@ def _load_env():
 _load_env()
 import drive, pipeline
 
-STORE = (HERE / os.getenv("EDITBEE_STORAGE", "./storage")).resolve()
+STORE = (HERE / os.getenv("AQIONVIDEOBEEAI_STORAGE", "./storage")).resolve()
 UP, JOBS, GEN = STORE / "uploads", STORE / "jobs", STORE / "generations"
 for d in (UP, JOBS, GEN): d.mkdir(parents=True, exist_ok=True)
 SETTINGS = STORE / "settings.json"
 
-app = FastAPI(title="EditBee AI backend")
+app = FastAPI(title="Aqion VideoBee AI backend")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"], allow_methods=["*"], allow_headers=["*"])
 
 # ---------- GPU presets (see docs/GPU-WORKFLOW.md) ----------
@@ -34,7 +34,7 @@ VRAM_TIERS = {
 }
 DEFAULT_SETTINGS = {"comfyui_url": os.getenv("COMFYUI_URL", "http://127.0.0.1:8188"), "vram_tier": "8gb",
                     "precision": "fp8", "offload": "model", "quality": "balanced", "keys": {},
-                    "engine": os.getenv("EDITBEE_ENGINE", "comfyui"),
+                    "engine": os.getenv("AQIONVIDEOBEEAI_ENGINE", "comfyui"),
                     "freevideo_url": os.getenv("FREEVIDEO_URL", "http://127.0.0.1:8188")}
 ENGINES = {
     "comfyui": {"label": "ComfyUI · Wan 2.2 / SDXL", "cost": "Free (open weights, your GPU)", "min_vram": "6 GB"},
@@ -110,7 +110,7 @@ def music_file(name: str):
     if f.parent != pipeline.MUSIC.resolve() or not f.exists(): raise HTTPException(404)
     return FileResponse(f, media_type="audio/mpeg")
 
-# ---------- uploads -> EditBee Drive ----------
+# ---------- uploads -> Aqion VideoBee AI Drive ----------
 @app.post("/api/uploads")
 async def uploads(files: list[UploadFile] = File(...)):
     out = []
@@ -222,7 +222,7 @@ def generate(body: GenIn):
     else:
         wf, vals = build_workflow(body, s); url = s["comfyui_url"].rstrip("/")
     try:
-        r = requests.post(url + "/prompt", json={"prompt": wf, "client_id": "editbee"}, timeout=10)
+        r = requests.post(url + "/prompt", json={"prompt": wf, "client_id": "aqionvideobeeai"}, timeout=10)
         r.raise_for_status(); pid = r.json()["prompt_id"]
         return {"status": "queued", "prompt_id": pid, "params": vals, "backend": engine}
     except Exception as e:

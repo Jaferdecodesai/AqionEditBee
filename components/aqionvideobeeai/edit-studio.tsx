@@ -72,9 +72,9 @@ export function EditStudio() {
         <div>
           <p className="text-xs font-medium uppercase tracking-[0.16em] text-primary">Edit Video</p>
           <h1 className="mt-2 text-4xl font-semibold">Drop raw footage. Get a finished cut.</h1>
-          <p className="mt-2 max-w-xl text-sm text-muted-foreground">EditBee cuts dead air, captions every word, ducks the music under your voice and masters to −14 LUFS. A prompt is optional.</p>
+          <p className="mt-2 max-w-xl text-sm text-muted-foreground">Aqion VideoBee AI cuts dead air, captions every word, ducks the music under your voice and masters to −14 LUFS. A prompt is optional.</p>
         </div>
-        <Badge variant="outline" className="gap-1.5 border-white/10"><CloudUpload className="size-3.5" />{driveMode === "drive" ? "Saving to Google Drive / EditBee" : "Drive not connected · saving locally"}</Badge>
+        <Badge variant="outline" className="gap-1.5 border-white/10"><CloudUpload className="size-3.5" />{driveMode === "drive" ? "Saving to Google Drive / Aqion VideoBee AI" : "Drive not connected · saving locally"}</Badge>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
@@ -105,7 +105,7 @@ export function EditStudio() {
 
           <Section n="2" title="Direction (optional)" icon={Sparkles}>
             <textarea value={prompt} onChange={e => setPrompt(e.target.value)} rows={3}
-              placeholder="Leave empty for the auto edit, or tell EditBee what you want…"
+              placeholder="Leave empty for the auto edit, or tell Aqion VideoBee AI what you want…"
               className="w-full resize-none rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-sm outline-none focus:border-primary/40" />
             <div className="mt-2 flex flex-wrap gap-2">
               {EXAMPLES.map(e => <button key={e} onClick={() => setPrompt(e)} className="rounded-full border border-white/[0.07] px-3 py-1 text-xs text-muted-foreground hover:border-primary/30 hover:text-foreground">{e}</button>)}
@@ -260,7 +260,7 @@ function MusicPicker({ music, track, setTrack }: { music: any; track: string | n
           <Badge variant="secondary" className="ml-auto">CC BY 4.0</Badge>
         </div>
       ))}
-      <p className="mt-1 text-[11px] text-muted-foreground">Kevin MacLeod · incompetech.com · free for commercial use with credit — EditBee adds the credit line to your caption notes.</p>
+      <p className="mt-1 text-[11px] text-muted-foreground">Kevin MacLeod · incompetech.com · free for commercial use with credit — Aqion VideoBee AI adds the credit line to your caption notes.</p>
     </div>
   )
 }

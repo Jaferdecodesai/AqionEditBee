@@ -131,7 +131,7 @@ def run_edit(job, inputs, out_dir: Path, log):
             vfilter = f"subtitles=filename={ass.name}:fontsdir={FONTS}"
     step("captions ready", 65)
     # 5. music + duck + loudness
-    D = dur(cut); final = out_dir / "editbee_final.mp4"
+    D = dur(cut); final = out_dir / "aqionvideobeeai_final.mp4"
     music = None
     if opts["music"] and job.get("music_id"):
         man = json.loads((MUSIC / "manifest.json").read_text())

@@ -2,7 +2,7 @@
 
 ## Base repo licence
 wide-trace/open-higgsfield has **no LICENSE file** and GitHub reports `license: null`, so all rights are reserved
-by default. EditBee was **built fresh** (Next.js + shadcn/ui) and only used the repo/site as a layout reference
+by default. Aqion VideoBee AI was **built fresh** (Next.js + shadcn/ui) and only used the repo/site as a layout reference
 (gallery + bottom composer + Image/Video/Assets/Favorites tabs). No code, logo, copy or images were copied.
 
 ## Caption defaults
